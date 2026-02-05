@@ -1,0 +1,45 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>User Dashboard - Library Management</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+<body class="dashboard-body">
+    <nav class="navbar">
+        <h1>📚 Library Management System</h1>
+        <div class="user-info">
+            <span>👤 {{ username }} (User)</span>
+            <a href="/logout">Logout</a>
+        </div>
+    </nav>
+
+    <div class="container">
+        <h2>User Dashboard</h2>
+        <p>You have access to the following modules:</p>
+        
+        <div class="menu-grid">
+            <!-- Reports Module -->
+            <div class="menu-card">
+                <h3>📊 Reports</h3>
+                <p>View system reports</p>
+                <a href="/reports/memberships">Member Reports</a>
+                <a href="/reports/transactions">Transaction Reports</a>
+            </div>
+            
+            <!-- Transactions Module -->
+            <div class="menu-card">
+                <h3>📝 Transactions</h3>
+                <p>Manage book transactions</p>
+                <a href="/transactions/issue-book">Issue Book</a>
+                <a href="/transactions/return-book">Return Book</a>
+            </div>
+        </div>
+        
+        <div style="margin-top: 30px; padding: 20px; background: white; border-radius: 10px; box-shadow: 0 5px 15px rgba(0, 0, 0, 0.1);">
+            <p style="color: #666;"><strong>Note:</strong> Maintenance module is only available for administrators.</p>
+        </div>
+    </div>
+</body>
+</html>

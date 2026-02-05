@@ -1,0 +1,64 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Member Reports - Library Management</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+<body class="dashboard-body">
+    <nav class="navbar">
+        <h1>📚 Library Management System</h1>
+        <div class="user-info">
+            <a href="/dashboard/admin">← Back to Dashboard</a>
+            <a href="/logout">Logout</a>
+        </div>
+    </nav>
+
+    <div class="container">
+        <h2>Member Reports</h2>
+        
+        {% if members %}
+        <div class="table-container">
+            <table>
+                <thead>
+                    <tr>
+                        <th>Membership #</th>
+                        <th>Name</th>
+                        <th>Email</th>
+                        <th>Phone</th>
+                        <th>Duration</th>
+                        <th>Status</th>
+                        <th>Start Date</th>
+                        <th>End Date</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for member in members %}
+                    <tr>
+                        <td>{{ member.membership_number }}</td>
+                        <td>{{ member.member_name }}</td>
+                        <td>{{ member.email }}</td>
+                        <td>{{ member.phone }}</td>
+                        <td>{{ member.membership_duration }}</td>
+                        <td>
+                            <span style="padding: 5px 10px; border-radius: 3px; font-size: 12px; 
+                                {% if member.status == 'active' %}background: #efe; color: #060;{% else %}background: #fee; color: #c00;{% endif %}">
+                                {{ member.status|upper }}
+                            </span>
+                        </td>
+                        <td>{{ member.start_date[:10] }}</td>
+                        <td>{{ member.end_date[:10] }}</td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+        {% else %}
+        <div style="padding: 20px; background: white; border-radius: 10px; text-align: center; color: #666;">
+            <p>No members found in the system.</p>
+        </div>
+        {% endif %}
+    </div>
+</body>
+</html>

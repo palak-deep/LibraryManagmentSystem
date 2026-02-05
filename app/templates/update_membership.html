@@ -1,0 +1,150 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Update Membership - Library Management</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+<body class="dashboard-body">
+    <nav class="navbar">
+        <h1>📚 Library Management System</h1>
+        <div class="user-info">
+            <a href="/dashboard/admin">← Back to Dashboard</a>
+            <a href="/logout">Logout</a>
+        </div>
+    </nav>
+
+    <div class="container">
+        <div class="form-container">
+            <h2>Update Membership</h2>
+            
+            <div id="successMessage" class="success-message"></div>
+            <div id="errorMessage" class="error-message"></div>
+            
+            <form id="updateMembershipForm">
+                <div class="form-group">
+                    <label for="membershipNumber">Membership Number *</label>
+                    <input type="text" id="membershipNumber" name="membershipNumber" placeholder="e.g., LM12345678" required>
+                    <button type="button" id="searchBtn" style="margin-top: 10px; padding: 8px 16px; background: #667eea; color: white; border: none; border-radius: 5px; cursor: pointer;">Search Member</button>
+                </div>
+                
+                <div id="memberDetails" class="hidden" style="margin-top: 20px; padding-top: 20px; border-top: 1px solid #e0e0e0;">
+                    <div class="form-group">
+                        <label for="memberName">Member Name</label>
+                        <input type="text" id="memberName" name="memberName">
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="email">Email</label>
+                        <input type="email" id="email" name="email">
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="phone">Phone</label>
+                        <input type="tel" id="phone" name="phone">
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="address">Address</label>
+                        <textarea id="address" name="address"></textarea>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label>Action *</label>
+                        <div class="radio-group">
+                            <label>
+                                <input type="radio" name="action" value="extend" checked>
+                                Extend Membership (6 months)
+                            </label>
+                        </div>
+                        <div class="radio-group">
+                            <label>
+                                <input type="radio" name="action" value="cancel">
+                                Cancel Membership
+                            </label>
+                        </div>
+                    </div>
+                    
+                    <button type="submit" class="submit-btn">Update Membership</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <script>
+        document.getElementById('searchBtn').addEventListener('click', async () => {
+            const membershipNumber = document.getElementById('membershipNumber').value;
+            const errorEl = document.getElementById('errorMessage');
+            
+            if (!membershipNumber) {
+                errorEl.textContent = 'Please enter a membership number';
+                errorEl.classList.add('show');
+                return;
+            }
+            
+            errorEl.classList.remove('show');
+            
+            try {
+                const response = await fetch(`/api/membership/${membershipNumber}`);
+                
+                if (response.ok) {
+                    const member = await response.json();
+                    document.getElementById('memberName').value = member.member_name;
+                    document.getElementById('email').value = member.email;
+                    document.getElementById('phone').value = member.phone;
+                    document.getElementById('address').value = member.address;
+                    document.getElementById('memberDetails').classList.remove('hidden');
+                } else {
+                    errorEl.textContent = 'Member not found';
+                    errorEl.classList.add('show');
+                }
+            } catch (error) {
+                errorEl.textContent = 'An error occurred. Please try again.';
+                errorEl.classList.add('show');
+            }
+        });
+        
+        document.getElementById('updateMembershipForm').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            
+            const formData = {
+                membership_number: document.getElementById('membershipNumber').value,
+                member_name: document.getElementById('memberName').value,
+                email: document.getElementById('email').value,
+                phone: document.getElementById('phone').value,
+                address: document.getElementById('address').value,
+                action: document.querySelector('input[name="action"]:checked').value
+            };
+            
+            const successEl = document.getElementById('successMessage');
+            const errorEl = document.getElementById('errorMessage');
+            successEl.classList.remove('show');
+            errorEl.classList.remove('show');
+            
+            try {
+                const response = await fetch('/maintenance/update-membership', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                    },
+                    body: JSON.stringify(formData)
+                });
+                
+                const data = await response.json();
+                
+                if (data.success) {
+                    successEl.textContent = `✓ ${data.message}`;
+                    successEl.classList.add('show');
+                } else {
+                    errorEl.textContent = data.message;
+                    errorEl.classList.add('show');
+                }
+            } catch (error) {
+                errorEl.textContent = 'An error occurred. Please try again.';
+                errorEl.classList.add('show');
+            }
+        });
+    </script>
+</body>
+</html>

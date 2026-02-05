@@ -1,0 +1,49 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Admin Dashboard - Library Management</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+<body class="dashboard-body">
+    <nav class="navbar">
+        <h1>📚 Library Management System</h1>
+        <div class="user-info">
+            <span>👤 {{ username }} (Admin)</span>
+            <a href="/logout">Logout</a>
+        </div>
+    </nav>
+
+    <div class="container">
+        <h2>Admin Dashboard</h2>
+        <p>Select a module to manage:</p>
+        
+        <div class="menu-grid">
+            <!-- Maintenance Module -->
+            <div class="menu-card">
+                <h3>⚙️ Maintenance</h3>
+                <p>Manage memberships</p>
+                <a href="/maintenance/add-membership">Add Membership</a>
+                <a href="/maintenance/update-membership">Update Membership</a>
+            </div>
+            
+            <!-- Reports Module -->
+            <div class="menu-card">
+                <h3>📊 Reports</h3>
+                <p>View system reports</p>
+                <a href="/reports/memberships">Member Reports</a>
+                <a href="/reports/transactions">Transaction Reports</a>
+            </div>
+            
+            <!-- Transactions Module -->
+            <div class="menu-card">
+                <h3>📝 Transactions</h3>
+                <p>Manage book transactions</p>
+                <a href="/transactions/issue-book">Issue Book</a>
+                <a href="/transactions/return-book">Return Book</a>
+            </div>
+        </div>
+    </div>
+</body>
+</html>

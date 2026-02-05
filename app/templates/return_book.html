@@ -1,0 +1,88 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Return Book - Library Management</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+<body class="dashboard-body">
+    <nav class="navbar">
+        <h1>📚 Library Management System</h1>
+        <div class="user-info">
+            <a href="/dashboard/admin">← Back to Dashboard</a>
+            <a href="/logout">Logout</a>
+        </div>
+    </nav>
+
+    <div class="container">
+        <div class="form-container">
+            <h2>Return Book</h2>
+            
+            <div id="successMessage" class="success-message"></div>
+            <div id="errorMessage" class="error-message"></div>
+            
+            {% if transactions %}
+            <div style="margin-bottom: 20px;">
+                <label for="transactionSelect">Select Transaction to Return:</label>
+                <select id="transactionSelect" style="width: 100%; padding: 10px; border: 2px solid #e0e0e0; border-radius: 5px; margin-top: 10px;">
+                    <option value="">-- Select a transaction --</option>
+                    {% for trans in transactions %}
+                    <option value="{{ trans.id }}">
+                        Member: {{ trans.membership_number }} | Book: {{ trans.book_title }} | Issued: {{ trans.issue_date }}
+                    </option>
+                    {% endfor %}
+                </select>
+            </div>
+            
+            <button id="returnBtn" class="submit-btn">Return Book</button>
+            {% else %}
+            <p style="color: #666; padding: 20px; background: #f5f7fa; border-radius: 5px;">No books currently issued.</p>
+            {% endif %}
+        </div>
+    </div>
+
+    <script>
+        if (document.getElementById('returnBtn')) {
+            document.getElementById('returnBtn').addEventListener('click', async () => {
+                const transactionId = document.getElementById('transactionSelect').value;
+                const successEl = document.getElementById('successMessage');
+                const errorEl = document.getElementById('errorMessage');
+                
+                if (!transactionId) {
+                    errorEl.textContent = 'Please select a transaction';
+                    errorEl.classList.add('show');
+                    return;
+                }
+                
+                successEl.classList.remove('show');
+                errorEl.classList.remove('show');
+                
+                try {
+                    const response = await fetch('/transactions/return-book', {
+                        method: 'POST',
+                        headers: {
+                            'Content-Type': 'application/json',
+                        },
+                        body: JSON.stringify({ transaction_id: parseInt(transactionId) })
+                    });
+                    
+                    const data = await response.json();
+                    
+                    if (data.success) {
+                        successEl.textContent = `✓ ${data.message}`;
+                        successEl.classList.add('show');
+                        setTimeout(() => location.reload(), 1500);
+                    } else {
+                        errorEl.textContent = data.message;
+                        errorEl.classList.add('show');
+                    }
+                } catch (error) {
+                    errorEl.textContent = 'An error occurred. Please try again.';
+                    errorEl.classList.add('show');
+                }
+            });
+        }
+    </script>
+</body>
+</html>

@@ -1,0 +1,81 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Issue Book - Library Management</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+<body class="dashboard-body">
+    <nav class="navbar">
+        <h1>📚 Library Management System</h1>
+        <div class="user-info">
+            <a href="/dashboard/admin">← Back to Dashboard</a>
+            <a href="/logout">Logout</a>
+        </div>
+    </nav>
+
+    <div class="container">
+        <div class="form-container">
+            <h2>Issue Book to Member</h2>
+            
+            <div id="successMessage" class="success-message"></div>
+            <div id="errorMessage" class="error-message"></div>
+            
+            <form id="issueBookForm">
+                <div class="form-group">
+                    <label for="membershipNumber">Membership Number *</label>
+                    <input type="text" id="membershipNumber" name="membershipNumber" placeholder="e.g., LM12345678" required>
+                </div>
+                
+                <div class="form-group">
+                    <label for="bookTitle">Book Title *</label>
+                    <input type="text" id="bookTitle" name="bookTitle" placeholder="Enter book title" required>
+                </div>
+                
+                <button type="submit" class="submit-btn">Issue Book</button>
+            </form>
+        </div>
+    </div>
+
+    <script>
+        document.getElementById('issueBookForm').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            
+            const formData = {
+                membership_number: document.getElementById('membershipNumber').value,
+                book_title: document.getElementById('bookTitle').value
+            };
+            
+            const successEl = document.getElementById('successMessage');
+            const errorEl = document.getElementById('errorMessage');
+            successEl.classList.remove('show');
+            errorEl.classList.remove('show');
+            
+            try {
+                const response = await fetch('/transactions/issue-book', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                    },
+                    body: JSON.stringify(formData)
+                });
+                
+                const data = await response.json();
+                
+                if (data.success) {
+                    successEl.textContent = `✓ ${data.message}`;
+                    successEl.classList.add('show');
+                    document.getElementById('issueBookForm').reset();
+                } else {
+                    errorEl.textContent = data.message;
+                    errorEl.classList.add('show');
+                }
+            } catch (error) {
+                errorEl.textContent = 'An error occurred. Please try again.';
+                errorEl.classList.add('show');
+            }
+        });
+    </script>
+</body>
+</html>

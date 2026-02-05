@@ -1,0 +1,116 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Add Membership - Library Management</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+<body class="dashboard-body">
+    <nav class="navbar">
+        <h1>📚 Library Management System</h1>
+        <div class="user-info">
+            <a href="/dashboard/admin">← Back to Dashboard</a>
+            <a href="/logout">Logout</a>
+        </div>
+    </nav>
+
+    <div class="container">
+        <div class="form-container">
+            <h2>Add New Membership</h2>
+            
+            <div id="successMessage" class="success-message"></div>
+            <div id="errorMessage" class="error-message"></div>
+            
+            <form id="addMembershipForm">
+                <div class="form-group">
+                    <label for="memberName">Member Name *</label>
+                    <input type="text" id="memberName" name="memberName" required>
+                </div>
+                
+                <div class="form-group">
+                    <label for="email">Email *</label>
+                    <input type="email" id="email" name="email" required>
+                </div>
+                
+                <div class="form-group">
+                    <label for="phone">Phone *</label>
+                    <input type="tel" id="phone" name="phone" required>
+                </div>
+                
+                <div class="form-group">
+                    <label for="address">Address *</label>
+                    <textarea id="address" name="address" required></textarea>
+                </div>
+                
+                <div class="form-group">
+                    <label>Membership Duration *</label>
+                    <div class="radio-group">
+                        <label>
+                            <input type="radio" name="duration" value="6 months" checked>
+                            6 Months
+                        </label>
+                    </div>
+                    <div class="radio-group">
+                        <label>
+                            <input type="radio" name="duration" value="1 year">
+                            1 Year
+                        </label>
+                    </div>
+                    <div class="radio-group">
+                        <label>
+                            <input type="radio" name="duration" value="2 years">
+                            2 Years
+                        </label>
+                    </div>
+                </div>
+                
+                <button type="submit" class="submit-btn">Create Membership</button>
+            </form>
+        </div>
+    </div>
+
+    <script>
+        document.getElementById('addMembershipForm').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            
+            const formData = {
+                member_name: document.getElementById('memberName').value,
+                email: document.getElementById('email').value,
+                phone: document.getElementById('phone').value,
+                address: document.getElementById('address').value,
+                duration: document.querySelector('input[name="duration"]:checked').value
+            };
+            
+            const successEl = document.getElementById('successMessage');
+            const errorEl = document.getElementById('errorMessage');
+            successEl.classList.remove('show');
+            errorEl.classList.remove('show');
+            
+            try {
+                const response = await fetch('/maintenance/add-membership', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                    },
+                    body: JSON.stringify(formData)
+                });
+                
+                const data = await response.json();
+                
+                if (data.success) {
+                    successEl.innerHTML = `✓ ${data.message}<br><strong>Membership Number: ${data.membership_number}</strong>`;
+                    successEl.classList.add('show');
+                    document.getElementById('addMembershipForm').reset();
+                } else {
+                    errorEl.textContent = data.message;
+                    errorEl.classList.add('show');
+                }
+            } catch (error) {
+                errorEl.textContent = 'An error occurred. Please try again.';
+                errorEl.classList.add('show');
+            }
+        });
+    </script>
+</body>
+</html>

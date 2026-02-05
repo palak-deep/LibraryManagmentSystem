@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Transaction Reports - Library Management</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+<body class="dashboard-body">
+    <nav class="navbar">
+        <h1>📚 Library Management System</h1>
+        <div class="user-info">
+            <a href="/dashboard/admin">← Back to Dashboard</a>
+            <a href="/logout">Logout</a>
+        </div>
+    </nav>
+
+    <div class="container">
+        <h2>Transaction Reports</h2>
+        
+        {% if transactions %}
+        <div class="table-container">
+            <table>
+                <thead>
+                    <tr>
+                        <th>Transaction ID</th>
+                        <th>Membership #</th>
+                        <th>Book Title</th>
+                        <th>Issue Date</th>
+                        <th>Return Date</th>
+                        <th>Status</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for trans in transactions %}
+                    <tr>
+                        <td>#{{ trans.id }}</td>
+                        <td>{{ trans.membership_number }}</td>
+                        <td>{{ trans.book_title }}</td>
+                        <td>{{ trans.issue_date[:10] }}</td>
+                        <td>{{ trans.return_date[:10] if trans.return_date else 'Not Returned' }}</td>
+                        <td>
+                            <span style="padding: 5px 10px; border-radius: 3px; font-size: 12px; 
+                                {% if trans.status == 'issued' %}background: #fef3cd; color: #856404;{% else %}background: #efe; color: #060;{% endif %}">
+                                {{ trans.status|upper }}
+                            </span>
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+        {% else %}
+        <div style="padding: 20px; background: white; border-radius: 10px; text-align: center; color: #666;">
+            <p>No transactions found in the system.</p>
+        </div>
+        {% endif %}
+    </div>
+</body>
+</html>
